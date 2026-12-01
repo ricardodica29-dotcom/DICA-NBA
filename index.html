@@ -417,8 +417,10 @@ table.log td.hl{font-weight:800}
 .star{background:linear-gradient(135deg,#1c1712,#2b211a);color:#fff;border-radius:8px;padding:14px;margin-bottom:12px}
 .star-k{font-size:11px;font-weight:800;letter-spacing:2px;color:#f3c969}
 .star-row{display:flex;align-items:center;gap:12px;margin-top:12px}.star-row+.star-row{padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
-.star-ring{width:74px;height:74px;border-radius:50%;background:conic-gradient(#f3c969 0 var(--p),#4a3d33 var(--p) 100%);display:grid;place-items:center;flex:none}
-.star-ring i{width:58px;height:58px;border-radius:50%;background:#241c16;display:grid;place-items:center;font-family:var(--display);font-size:22px;font-style:normal}
+.star-ring{position:relative;width:84px;height:84px;border-radius:50%;background:conic-gradient(#f3c969 0 var(--p),#4a3d33 var(--p) 100%);display:grid;place-items:center;flex:none;margin-bottom:8px}
+.star-ph{position:relative;width:72px;height:72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:20px;border:3px solid #241c16}
+.star-ph img{position:absolute;left:50%;top:6px;transform:translateX(-50%);height:76px;width:auto;max-width:none}
+.star-pc{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#f3c969;color:#1c1712;font-family:var(--display);font-weight:400;font-size:17px;line-height:1;padding:3px 8px 2px;border-radius:10px;border:2px solid #241c16}
 .star-nm{font-weight:800;font-size:17px}.star-ln{font-weight:600;font-size:14px;color:#9fe0b4;margin-top:2px}.star-mt{font-size:12px;opacity:.7;margin-top:2px}
 .pk-share{margin-left:6px;width:34px;height:30px;border-radius:4px;background:#c9481a;color:#fff;font-size:14px;flex:none}
 .sh-modal{position:fixed;inset:0;z-index:300;background:rgba(20,16,12,.82);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 14px) 14px calc(var(--sb) + 14px)}
@@ -3924,7 +3926,8 @@ function renderStar(list) {
   if (!top.length) { box.innerHTML = isAdmin && list && list.length ? '<p class="small-note" style="margin:0 0 12px">⭐ Los picks estrella aparecen en cuanto captures líneas de los picks.</p>' : ''; return; }
   box.innerHTML = `<div class="star"><div class="star-k">⭐ PICKS ESTRELLA DEL DÍA</div>${top.map(({ p, b }) => {
     const pc = Math.round(b.prob * 100), tId = teamIdByAbbr(p.equipo), g = (cache.jornadas[J.fecha] || []).find(x => [x.local, x.visitante].includes(tId)), t = g ? gTime(g.local, g.visitante) : null;
-    return `<div class="star-row"><div class="star-ring" style="--p:${pc}%"><i>${pc}%</i></div>
+    const eid = p.eid || eidByName(p.nombre, tId), u = headshotUrl(eid, 260), c = teamColors(tId);
+    return `<div class="star-row"><div class="star-ring" style="--p:${pc}%"><span class="star-ph" style="background:${c.bg};color:${c.fg}">${esc(initials(p.nombre))}${u ? `<img src="${u}" alt="" onerror="this.remove()">` : ''}</span><b class="star-pc">${pc}%</b></div>
       <div class="star-tx"><div class="star-nm">${esc(p.nombre)}</div><div class="star-ln">✓ ${b.dir === 'mas' ? 'Más' : 'Menos'} de ${lineFmt(b.linea)} ${esc((LABEL[p.field] || p.field).toLowerCase())}</div>
       <div class="star-mt">${esc(p.equipo)} vs ${esc(p.rival)}${b.momio ? ` · momio ${b.momio.toFixed(2)}` : ''}${t ? ` · ${esc(t.label)}` : ''}</div></div></div>`; }).join('')}</div>`;
 }
