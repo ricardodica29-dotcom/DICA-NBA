@@ -395,6 +395,7 @@ table.log td.hl{font-weight:800}
 .rpk .st{text-align:right}
 .rpk .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;color:#fff;white-space:nowrap}
 .badge.ganado{background:var(--win)} .badge.perdido{background:var(--loss)} .badge.pendiente{background:var(--faint)} .badge.empate,.badge.anulado{background:var(--warn)}
+.motivo{display:block;font-size:10px;color:var(--warn);font-weight:700;margin-top:3px}
 .rpk .real{display:block;font-family:var(--display);font-size:24px;line-height:1;margin-top:6px}
 .rpk .real small{font-family:var(--body);font-size:11px;color:var(--muted);display:block}
 .rpk .rm{display:block;margin-top:6px;font-size:12px;color:var(--loss);text-decoration:underline}
@@ -406,6 +407,19 @@ table.log td.hl{font-weight:800}
 .pk-game{display:flex;align-items:center;gap:8px;margin:18px 0 8px;padding:8px 10px;background:var(--ink,#1b1714);color:#fff;border-radius:4px;font-weight:800;font-size:13px;letter-spacing:.3px}
 .pk-game:first-child,.note+div+.pk-game{margin-top:0}
 .pk-game .sp{flex:1}
+.thx{position:relative;overflow:hidden;background:linear-gradient(135deg,#1c1712,#3a2418);color:#fff;border-radius:8px;padding:16px 16px 14px;margin-bottom:12px;border-left:5px solid #f3c969}
+.thx-n{font-family:var(--display);font-size:52px;color:#f3c969;line-height:.95}.thx-n span{font-size:30px}
+.thx-t{font-weight:800;font-size:15px;margin-top:4px;padding-right:20px}.thx p{font-size:12.5px;opacity:.82;margin-top:4px;line-height:1.4}
+.thx-x{position:absolute;top:6px;right:8px;width:32px;height:32px;color:#fff;opacity:.7;font-size:17px}
+.thx-ed{margin-top:10px;font-size:12px;font-weight:700;color:#f3c969;border:1px solid rgba(243,201,105,.5);border-radius:14px;padding:4px 10px}
+.av-show{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--muted);border:1px dashed var(--line);border-radius:16px;padding:6px 12px;margin-bottom:12px;background:var(--paper)}
+.av-form{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;margin:-4px 0 12px}.av-form .lbl{margin-top:8px}
+.star{background:linear-gradient(135deg,#1c1712,#2b211a);color:#fff;border-radius:8px;padding:14px;margin-bottom:12px}
+.star-k{font-size:11px;font-weight:800;letter-spacing:2px;color:#f3c969}
+.star-row{display:flex;align-items:center;gap:12px;margin-top:12px}.star-row+.star-row{padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.star-ring{width:74px;height:74px;border-radius:50%;background:conic-gradient(#f3c969 0 var(--p),#4a3d33 var(--p) 100%);display:grid;place-items:center;flex:none}
+.star-ring i{width:58px;height:58px;border-radius:50%;background:#241c16;display:grid;place-items:center;font-family:var(--display);font-size:22px;font-style:normal}
+.star-nm{font-weight:800;font-size:17px}.star-ln{font-weight:600;font-size:14px;color:#9fe0b4;margin-top:2px}.star-mt{font-size:12px;opacity:.7;margin-top:2px}
 .pk-share{margin-left:6px;width:34px;height:30px;border-radius:4px;background:#c9481a;color:#fff;font-size:14px;flex:none}
 .sh-modal{position:fixed;inset:0;z-index:300;background:rgba(20,16,12,.82);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 14px) 14px calc(var(--sb) + 14px)}
 .sh-in{background:var(--paper);border-radius:8px;width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;padding:14px}
@@ -573,6 +587,8 @@ table.log td.hl{font-weight:800}
           <label class="lbl" for="pk-fecha">Jornada</label>
           <select class="select jornada-sel" id="pk-fecha"><option value="">Cargando jornadas…</option></select>
         </div>
+        <div id="aviso-box"></div>
+        <div id="star-box"></div>
 
         <!-- LECTOR DE CAPTURAS/VIDEOS PLAYDOIT (solo admin / captura) -->
         <div id="ai-home"><div id="ai-lines-box" class="ai-box hidden">
@@ -2959,7 +2975,7 @@ function renderResultados() {
         <div class="ln"><b>${esc(pickLine(pk))}</b></div>
         <div class="meta">${esc(pickMatch(pk))}${pk.proj != null ? ` · Proyección DICA ${f1(pk.proj)}` : ''}${pk.nota ? ` · ${esc(pk.nota)}` : ''}</div>
       </div>
-      <div class="st"><span class="badge ${pk.estado}">${EST[pk.estado] || pk.estado}</span>${pk.real != null ? `<span class="real">${f1(pk.real)}<small>real</small></span>` : ''}
+      <div class="st"><span class="badge ${pk.estado}">${pk.motivo ? 'ANULADO' : (EST[pk.estado] || pk.estado)}</span>${pk.motivo ? `<small class="motivo">${esc(pk.motivo)}</small>` : ''}${pk.real != null ? `<span class="real">${f1(pk.real)}<small>real</small></span>` : ''}
         ${isAdmin ? `<button class="rm" data-f="${esc(d.fecha)}" data-id="${esc(pk.id)}">Quitar</button>` : ''}</div>
     </div>`).join('')}`).join('');
   out.querySelectorAll('.rm').forEach(b => b.addEventListener('click', async () => {
@@ -2979,6 +2995,10 @@ async function espnSB(fecha) {
 }
 function boxLines(summary) {
   const map = {};
+  // último cuarto en que aparece cada jugador en la jugada por jugada (cambios incluidos)
+  const lastPer = {}; let maxPer = 0;
+  (summary.plays || []).forEach(pl => { const per = Number(pl.period?.number) || 0; if (per > maxPer) maxPer = per;
+    (pl.participants || []).forEach(x => { const id = x.athlete?.id; if (id && per > (lastPer[id] || 0)) lastPer[id] = per; }); });
   (summary.boxscore?.players || []).forEach(t => (t.statistics || []).forEach(cat => {
     const labels = (cat.labels || cat.names || []).map(x => String(x).toUpperCase());
     (cat.athletes || []).forEach(a => {
@@ -2988,10 +3008,14 @@ function boxLines(summary) {
       const n = k => Number(st[k]) || 0;
       const L = { pts: n('PTS'), reb: n('REB'), ast: n('AST'), stl: n('STL'), blk: n('BLK'), fg3m: Number(String(st['3PT'] || '0').split('-')[0]) || 0 };
       L.pra = L.pts + L.reb + L.ast; L.pr = L.pts + L.reb; L.pa = L.pts + L.ast; L.ra = L.reb + L.ast; L.sb = L.stl + L.blk;
+      L.min = parseInt(st.MIN, 10) || 0;
+      // salió antes del medio tiempo (lesión o expulsión) y no regresó
+      L.out1h = maxPer >= 4 && a.athlete?.id && lastPer[a.athlete.id] > 0 && lastPer[a.athlete.id] <= 2;
       if (a.athlete?.id) map['id:' + a.athlete.id] = L;
       if (a.athlete?.displayName) map['n:' + normN(a.athlete.displayName)] = L;
     });
   }));
+  map.__ok = maxPer >= 4;
   return map;
 }
 async function saveRecord() {
@@ -3009,12 +3033,15 @@ async function saveRecord() {
 }
 $('res-grade').addEventListener('click', async () => {
   const btn = $('res-grade'); busy(btn, 'REVISANDO PARTIDOS…'); $('res-log').innerHTML = '';
-  let graded = 0, waiting = 0;
+  let graded = 0, waiting = 0, voided = 0;
   try {
     for (const d of resDocs) {
-      const pend = (d.picks || []).filter(pk => pk.estado === 'pendiente');
+      // también revisa los de jugadores ya calificados de los últimos 10 días (por si salió lesionado antes del medio tiempo)
+      const recent = (Date.now() - new Date(d.fecha + 'T12:00:00').getTime()) < 10 * 864e5;
+      const isPlayer = pk => !['q1', 'q1eq', 'total', 'equipo'].includes(pk.tipo);
+      const pend = (d.picks || []).filter(pk => pk.estado === 'pendiente' || (recent && isPlayer(pk) && !pk.chk1h && (pk.estado === 'ganado' || pk.estado === 'perdido')));
       if (!pend.length) continue;
-      let sb; try { sb = await espnSB(d.fecha); } catch { waiting += pend.length; continue; }
+      let sb; try { sb = await espnSB(d.fecha); } catch { waiting += pend.filter(pk => pk.estado === 'pendiente').length; continue; }
       const games = [];
       (sb.events || []).forEach(e => {
         const comp = e.competitions?.[0]; if (!comp) return;
@@ -3028,7 +3055,8 @@ $('res-grade').addEventListener('click', async () => {
       for (const pk of pend) {
         const t1 = pk.local || pk.teamId, t2 = pk.visitante || pk.rivalId;
         const g = games.find(x => [x.L, x.A].includes(t1) && (!t2 || [x.L, x.A].includes(t2))) || games.find(x => [x.L, x.A].includes(pk.teamId));
-        if (!g || !g.done) { waiting++; continue; }
+        const recheck = pk.estado !== 'pendiente';
+        if (!g || !g.done) { if (!recheck) waiting++; continue; }
         let real = null;
         if (pk.tipo === 'q1') real = g.qL + g.qA;
         else if (pk.tipo === 'q1eq') real = pk.teamId === g.L ? g.qL : g.qA;
@@ -3037,8 +3065,12 @@ $('res-grade').addEventListener('click', async () => {
         else {
           if (!boxes[g.id]) { try { const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${g.id}`); boxes[g.id] = r.ok ? boxLines(await r.json()) : {}; } catch { boxes[g.id] = {}; } }
           const ln = (pk.eid && boxes[g.id]['id:' + pk.eid]) || boxes[g.id]['n:' + normN(pk.nombre)];
-          if (!ln) { pk.estado = 'anulado'; pk.real = null; graded++; continue; }
+          if (recheck && !boxes[g.id].__ok) continue;   // sin datos de ESPN: no se toca
+          if (!ln) { if (recheck) continue; pk.estado = 'anulado'; pk.real = null; graded++; continue; }
           real = ln[pk.field] ?? null;
+          if (ln.out1h) { pk.estado = 'anulado'; pk.motivo = 'Salió antes del medio tiempo'; pk.real = real; pk.chk1h = true; graded++; if (recheck) voided++; continue; }
+          pk.chk1h = true;
+          if (recheck) continue;
         }
         if (real == null || !Number.isFinite(real)) { waiting++; continue; }
         pk.real = real;
@@ -3049,7 +3081,7 @@ $('res-grade').addEventListener('click', async () => {
     }
     await saveRecord();
     renderResultados();
-    $('res-log').innerHTML = noteHTML(`${graded} picks calificados.${waiting ? ` ${waiting} siguen pendientes porque su partido no ha terminado.` : ''}`);
+    $('res-log').innerHTML = noteHTML(`${graded - voided} picks calificados.${voided ? ` ${voided} pick${voided === 1 ? '' : 's'} ya calificado${voided === 1 ? '' : 's'} se cambió a <b>anulado</b> porque el jugador salió antes del medio tiempo.` : ''}${waiting ? ` ${waiting} siguen pendientes porque su partido no ha terminado.` : ''}`);
   } catch (e) { console.error(e); $('res-log').innerHTML = noteHTML('No se pudo calificar: ' + esc(e.message || ''), 'bad'); }
   finally { idle(btn); }
 });
@@ -3688,6 +3720,7 @@ $('view-btn').addEventListener('click', () => {
   if (J.fecha in LINES) renderLines();
   if (currentPicks.length) renderPicks();
   if (resLoaded) renderResultados();
+  renderAviso();
   applyQ1Tab();
   if (currentTab === 'q1') { renderQ1(); loadQ1Rec(true); }
   if (currentTab === 'q1' && J.fecha in LINES) { renderQ1(); renderQ1Rec(); }
@@ -3695,6 +3728,7 @@ $('view-btn').addEventListener('click', () => {
 let currentPicks = [], picksFilter = 'all', picksLoadedFor = null;
 
 async function loadPicks(force) {
+  loadAviso();
   const f = J.fecha;
   updateAiBoxUI();
   if (!f) { $('picks-out').innerHTML = noteHTML('Aún no hay jornadas cargadas.', 'warn'); return; }
@@ -3843,6 +3877,58 @@ async function sharePicksGame(k, btn) {
   finally { btn.innerHTML = old; btn.disabled = false; }
 }
 
+// ---------- Aviso de agradecimiento (lo controla solo el admin) ----------
+let AVISO = null;
+const AV_DEF = { on: false, num: '900', titulo: '¡Ya somos más de {n} en DICA NBA!', texto: 'Gracias por formar parte. Cada día trabajamos para darte los picks más confiables. 🏀' };
+async function loadAviso() {
+  if (!AVISO) { try { const d = await getDoc(doc(db, 'liga', 'aviso')); AVISO = { ...AV_DEF, ...(d.exists() ? d.data() : {}) }; } catch (e) { console.warn('Aviso', e); AVISO = { ...AV_DEF }; } }
+  renderAviso();
+}
+async function saveAviso(patch) {
+  AVISO = { ...AVISO, ...patch, at: new Date().toISOString() };
+  renderAviso();
+  try { await setDoc(doc(db, 'liga', 'aviso'), AVISO); } catch (e) { console.error(e); alert('No se pudo guardar el aviso: ' + (e.message || e)); }
+}
+function avisoCard(x) {
+  const t = String(x.titulo || '').replace(/\{n\}/g, x.num || '');
+  return `<div class="thx">${isAdmin ? '<button class="thx-x" id="av-off" title="Quitar el aviso para todos">✕</button>' : ''}
+    <div class="thx-n">${esc(x.num || '')}<span>+</span></div><div class="thx-t">${esc(t)}</div><p>${esc(x.texto || '')}</p>
+    ${isAdmin ? '<button class="thx-ed" id="av-edit"><i class="fa-solid fa-pen"></i> Editar</button>' : ''}</div>`;
+}
+function renderAviso() {
+  const box = $('aviso-box'); if (!box || !AVISO) return;
+  if (!isAdmin) { box.innerHTML = AVISO.on ? avisoCard(AVISO) : ''; return; }
+  box.innerHTML = (AVISO.on ? avisoCard(AVISO) : `<button class="av-show" id="av-on"><i class="fa-solid fa-plus"></i> Mostrar aviso de ${esc(AVISO.num)} usuarios</button>`)
+    + `<div class="av-form hidden" id="av-form">
+        <label class="lbl">Número de usuarios</label><input class="input" id="av-num" inputmode="numeric" value="${esc(AVISO.num)}">
+        <label class="lbl">Título <small>({n} = número)</small></label><input class="input" id="av-tit" value="${esc(AVISO.titulo)}">
+        <label class="lbl">Texto</label><textarea class="input" id="av-txt" rows="3">${esc(AVISO.texto)}</textarea>
+        <button class="btn btn-ink" id="av-save" style="margin-top:8px">GUARDAR AVISO</button></div>`;
+  const on = $('av-on'), off = $('av-off'), ed = $('av-edit');
+  if (on) on.onclick = () => saveAviso({ on: true });
+  if (off) off.onclick = () => saveAviso({ on: false });
+  if (ed) ed.onclick = () => $('av-form').classList.toggle('hidden');
+  $('av-save').onclick = () => saveAviso({ num: $('av-num').value.trim() || AVISO.num, titulo: $('av-tit').value.trim() || AV_DEF.titulo, texto: $('av-txt').value.trim() });
+}
+
+// ---------- Picks estrella: los 2 con más probabilidad del día (con línea capturada) ----------
+function renderStar(list) {
+  const box = $('star-box'); if (!box) return;
+  const seen = new Set(), cand = [];
+  (list || []).forEach(p => {
+    const m = (LINES[J.fecha] || []).find(x => x.key === pickCtx(p).key); if (!m || m.proj == null) return;
+    const R = recOf(m); if (R.best) cand.push({ p, b: R.best });
+  });
+  cand.sort((a, b) => b.b.prob - a.b.prob || (b.b.momio || 0) - (a.b.momio || 0));
+  const top = cand.filter(c => { const n = normN(c.p.nombre); if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 2);
+  if (!top.length) { box.innerHTML = isAdmin && list && list.length ? '<p class="small-note" style="margin:0 0 12px">⭐ Los picks estrella aparecen en cuanto captures líneas de los picks.</p>' : ''; return; }
+  box.innerHTML = `<div class="star"><div class="star-k">⭐ PICKS ESTRELLA DEL DÍA</div>${top.map(({ p, b }) => {
+    const pc = Math.round(b.prob * 100), tId = teamIdByAbbr(p.equipo), g = (cache.jornadas[J.fecha] || []).find(x => [x.local, x.visitante].includes(tId)), t = g ? gTime(g.local, g.visitante) : null;
+    return `<div class="star-row"><div class="star-ring" style="--p:${pc}%"><i>${pc}%</i></div>
+      <div class="star-tx"><div class="star-nm">${esc(p.nombre)}</div><div class="star-ln">✓ ${b.dir === 'mas' ? 'Más' : 'Menos'} de ${lineFmt(b.linea)} ${esc((LABEL[p.field] || p.field).toLowerCase())}</div>
+      <div class="star-mt">${esc(p.equipo)} vs ${esc(p.rival)}${b.momio ? ` · momio ${b.momio.toFixed(2)}` : ''}${t ? ` · ${esc(t.label)}` : ''}</div></div></div>`; }).join('')}</div>`;
+}
+
 function renderPicks() {
   const out = $('picks-out'), fl = $('picks-filters');
   if (!currentPicks.length) { fl.classList.add('hidden'); out.innerHTML = noteHTML('Ningún jugador pasó el filtro de constancia en esta jornada.', 'warn'); return; }
@@ -3855,6 +3941,7 @@ function renderPicks() {
   const shown = currentPicks.filter(p => { const x = injOf(p); return !(x && x.cat === 'out'); });
   const hidden = currentPicks.length - shown.length;
   const list = shown.filter(p => picksFilter === 'all' || p.field === picksFilter);
+  renderStar(shown);
   const head = hidden ? noteHTML(`Se quitaron ${hidden} picks de jugadores reportados como <b>fuera</b> en el reporte de lesiones de ESPN.`) + '<div style="height:10px"></div>' : '';
   // agrupados por partido, en orden de horario
   const games = sortByTime(cache.jornadas[J.fecha] || []);
