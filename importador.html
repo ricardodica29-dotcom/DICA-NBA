@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+// ESPN a veces bloquea una de sus dos direcciones desde algunas redes: si una falla, se usa la otra sola.
+(function () {
+  const A = 'site.api.espn.com', B = 'site.web.api.espn.com', _f = window.fetch.bind(window);
+  let pref = null; try { pref = sessionStorage.getItem('dica_espn_host'); } catch (e) {}
+  window.fetch = async function (u, o) {
+    if (typeof u !== 'string' || (u.indexOf(A) < 0 && u.indexOf(B) < 0)) return _f(u, o);
+    const first = pref === B ? B : A, second = first === A ? B : A;
+    const swap = (url, h) => url.replace(/site(\.web)?\.api\.espn\.com/, h);
+    try { const r = await _f(swap(u, first), o); if (r.ok || r.status === 404) return r; } catch (e) {}
+    const r2 = await _f(swap(u, second), o);
+    if (r2.ok) { pref = second; try { sessionStorage.setItem('dica_espn_host', second); } catch (e) {} }
+    return r2;
+  };
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1712">
