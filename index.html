@@ -86,6 +86,12 @@ button{background:none;border:0;cursor:pointer}
 
 /* ---------- App ---------- */
 #app{display:flex;flex-direction:column;height:100%}
+.vence-bar{display:flex;align-items:center;gap:10px;max-width:760px;margin:10px auto 0;padding:10px 12px;background:#fff4dc;border:1px solid #e9c46a;border-left:5px solid var(--warn);border-radius:6px;font-size:13.5px;line-height:1.35;color:var(--ink)}
+.vence-bar.hidden{display:none}.vence-bar.hoy{background:#fde4e1;border-color:#e8a29b;border-left-color:var(--loss)}
+.vb-ico{color:var(--warn);font-size:18px;flex:none}.vence-bar.hoy .vb-ico{color:var(--loss)}.vb-tx{flex:1}
+.vb-btn{flex:none;display:inline-flex;align-items:center;gap:6px;background:#25d366;color:#fff;font-weight:800;font-size:13px;padding:8px 12px;border-radius:5px;text-decoration:none}
+.vb-x{flex:none;width:28px;height:28px;color:var(--muted);font-size:15px}
+@media (max-width:800px){.vence-bar{margin:10px 12px 0}}
 .topbar{position:sticky;top:0;z-index:40;background:var(--paper);padding-top:var(--st);border-bottom:4px solid var(--orange)}
 .topbar-in{display:flex;align-items:center;justify-content:space-between;height:62px;padding:0 16px;max-width:680px;margin:0 auto}
 .wm{display:flex;align-items:center;gap:10px}
@@ -526,6 +532,7 @@ table.log td.hl{font-weight:800}
       </div>
     </div>
   </header>
+  <div id="vence-bar" class="vence-bar hidden"></div>
 
   <main id="main">
     <div class="wrap">
@@ -1001,8 +1008,9 @@ if (CONFIG_OK) {
     try { isAdmin = (await getDoc(doc(db, 'admins_importador', email))).exists(); } catch { isAdmin = false; }
     isCapt = false;
     if (!isAdmin) { try { isCapt = (await getDoc(doc(db, 'capturistas', email))).exists(); } catch { isCapt = false; } }
+    let vence = null;
     if (!isAdmin) {
-      let vence = isCapt ? '9999-12-31' : null;
+      vence = isCapt ? '9999-12-31' : null;
       if (!isCapt) try {
         const acc = await getDoc(doc(db, 'acceso_usuarios', email));
         vence = acc.exists() ? acc.data().vence : null;
@@ -1034,9 +1042,30 @@ if (CONFIG_OK) {
     updateAiBoxUI();
     applyQ1Tab();
     show('app');
+    if (!isAdmin && !isCapt) showVenceBar(vence);
     await Promise.all([loadTeams(), loadLeagueAvgs()]);
     loadIndice();
   });
+}
+// Aviso arriba en la app cuando al usuario le quedan 3 días o menos de acceso
+const VENCE_AVISO_DIAS = 3;
+function showVenceBar(vence) {
+  const bar = $('vence-bar'); if (!bar) return;
+  bar.classList.add('hidden');
+  if (!vence || vence >= '9999') return;
+  const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+  const dias = Math.round((new Date(vence + 'T12:00:00') - new Date(hoy + 'T12:00:00')) / 864e5);
+  if (dias < 0 || dias > VENCE_AVISO_DIAS) return;
+  const fecha = new Date(vence + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
+  const cuando = dias === 0 ? 'vence <b>HOY</b>' : dias === 1 ? 'vence <b>mañana</b>' : `vence en <b>${dias} días</b>`;
+  const msg = encodeURIComponent(`Hola, quiero renovar mi acceso a DICA NBA. Mi correo es ${ME}`);
+  bar.innerHTML = `<i class="fa-solid fa-hourglass-half vb-ico"></i>
+    <div class="vb-tx">Tu acceso ${cuando} (${esc(fecha)}). Renueva para no perderte los picks.</div>
+    <a class="vb-btn" href="https://wa.me/${WHATSAPP}?text=${msg}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Renovar</a>
+    <button class="vb-x" aria-label="Cerrar">✕</button>`;
+  bar.classList.toggle('hoy', dias === 0);
+  bar.classList.remove('hidden');
+  bar.querySelector('.vb-x').onclick = () => bar.classList.add('hidden');
 }
 $('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
