@@ -1807,14 +1807,14 @@ function recOf(m) {
 }
 function bestLine(m) { return recOf(m).best; }
 function optTxt(o, unit = '') { return `${o.dir === 'mas' ? 'Más' : 'Menos'} de ${lineFmt(o.linea)}${unit}${o.momio ? ` · momio ${o.momio.toFixed(2)}` : ''}`; }
-function pickCtx(p) {
+function pickCtx(p, f = J.fecha) {
   const tId = teamIdByAbbr(p.equipo), rId = teamIdByAbbr(p.rival);
-  const g = (cache.jornadas[J.fecha] || []).find(x => [x.local, x.visitante].includes(tId));
+  const g = (cache.jornadas[f] || []).find(x => [x.local, x.visitante].includes(tId));
   const o = { tipo: 'jugador', field: p.field, label: `${p.nombre}: ${LABEL[p.field] || p.field}`, proj: p.projected,
     sd: Math.max(Number(p.projected) - Number(p.floor), (CV_MIN[p.field] || 0.35) * p.projected, 0.75),
     teamId: tId, rivalId: rId, nombre: p.nombre, eid: p.eid || eidByName(p.nombre, tId) };
-  const c = { fecha: J.fecha, local: g?.local || null, visitante: g?.visitante || null };
-  return { o, c, key: mktKey(o, c), title: `${p.nombre} vs ${teamName(rId)} · ${fechaLarga(J.fecha)}` };
+  const c = { fecha: f, local: g?.local || null, visitante: g?.visitante || null };
+  return { o, c, key: mktKey(o, c), title: `${p.nombre} vs ${teamName(rId)} · ${fechaLarga(f)}` };
 }
 async function gameProjFor(L, A, inj) {
   const [sL, sA] = await Promise.all([getSummary(L), getSummary(A)]);
@@ -4113,7 +4113,8 @@ function liveRes(m, best, f = J.fecha) {
 
 // ---------- Picks estrella: los 2 con más probabilidad del día (con línea capturada) ----------
 // Se congelan al empezar el primer partido del día; esos 2 son los que cuentan para el récord.
-const STAR = {}; let STAR_REC = null, STAR_TIMER = null;
+const STAR = {}; let STAR_REC = null, STAR_TIMER = null, STAR_BF = false;
+const STAR_DESDE = '2026-12-01';   // el récord oficial de picks estrella cuenta desde este día
 async function loadStarDoc(f) {
   if (f in STAR) return STAR[f];
   try { const d = await getDoc(doc(db, 'liga', 'estrella-' + f)); STAR[f] = d.exists() ? d.data() : null; } catch (e) { STAR[f] = null; }
@@ -4125,10 +4126,10 @@ function dayStarted(f) {
   const T = GT[f]; if (!T) return false;
   const ts = Object.values(T).map(x => x.ts).filter(Boolean); return ts.length ? Date.now() >= Math.min(...ts) : false;
 }
-function starCompute(list) {
+function starCompute(list, f = J.fecha) {
   const seen = new Set(), cand = [];
   (list || []).forEach(p => {
-    const P = pickCtx(p), m = (LINES[J.fecha] || []).find(x => x.key === P.key); if (!m || m.proj == null) return;
+    const P = pickCtx(p, f), m = (LINES[f] || []).find(x => x.key === P.key); if (!m || m.proj == null) return;
     const R = recOf(m); if (R.best) cand.push({ p, m, b: R.best });
   });
   cand.sort((a, b) => b.b.prob - a.b.prob || (b.b.momio || 0) - (a.b.momio || 0));
@@ -4145,6 +4146,7 @@ async function starSync(f, computed, started) {
   if (!d && computed.length) { STAR[f] = { fecha: f, picks: computed, locked: true, at: new Date().toISOString() }; try { await setDoc(doc(db, 'liga', 'estrella-' + f), STAR[f]); } catch (e) { console.warn(e); } }
 }
 async function starGradeSave(f, picks, res) {
+  if (f < STAR_DESDE) return;
   if (!isAdmin || !res.every(r => r && ['w', 'l', 'push', 'void'].includes(r.st))) return;
   const rec = await loadStarRec(); const sts = res.map(r => r.st);
   if (JSON.stringify(rec.dias?.[f]) === JSON.stringify(sts)) return;
@@ -4152,17 +4154,41 @@ async function starGradeSave(f, picks, res) {
   try { await setDoc(doc(db, 'liga', 'record_estrella'), rec); await setDoc(doc(db, 'liga', 'estrella-' + f), { ...(STAR[f] || { fecha: f, picks }), res: res.map(r => ({ st: r.st, real: r.real ?? null })), locked: true }); } catch (e) { console.warn('Récord estrella', e); }
 }
 function starRecHTML() {
-  const dias = STAR_REC?.dias || {}; const all = Object.keys(dias).sort().flatMap(k => dias[k]);
-  const g = all.filter(x => x === 'w').length, p = all.filter(x => x === 'l').length; if (!g && !p) return '';
+  const dias = STAR_REC?.dias || {}; const all = Object.keys(dias).filter(k => k >= STAR_DESDE).sort().flatMap(k => dias[k]);
+  const g = all.filter(x => x === 'w').length, p = all.filter(x => x === 'l').length;
+  if (!g && !p) return { head: '<span class="star-rec">Récord: <i class="g">✓ 0</i> · <i class="r">✗ 0</i></span>', dots: '' };
   const last = all.filter(x => x === 'w' || x === 'l').slice(-10);
   return { head: `<span class="star-rec"><i class="g">✓ ${g}</i> · <i class="r">✗ ${p}</i> · <i class="p">${Math.round(g / (g + p) * 100)}%</i></span>`,
     dots: `<div class="star-dots">Últimos ${last.length}: ${last.map(x => `<i class="${x}"></i>`).join('')}</div>` };
+}
+// Reconstruye y califica los picks estrella de los días pasados desde STAR_DESDE que aún no están en el récord
+async function starBackfill() {
+  if (!isAdmin || STAR_BF) return; STAR_BF = true;
+  const rec = await loadStarRec(), hoy = todayET();
+  const dias = (J.fechas || []).filter(f => f >= STAR_DESDE && f < hoy && !(rec.dias || {})[f]).sort();
+  for (const f of dias) {
+    try {
+      await Promise.all([getJornada(f), loadLines(f), loadStarDoc(f)]);
+      let picks = STAR[f]?.picks;
+      if (!picks || !picks.length) {
+        const pd = await getDoc(doc(db, 'picks_dia', f));
+        picks = starCompute(pd.exists() ? (pd.data().picks || []) : [], f);
+        if (!picks.length) continue;
+        STAR[f] = { fecha: f, picks, locked: true, rebuilt: true, at: new Date().toISOString() };
+        await setDoc(doc(db, 'liga', 'estrella-' + f), STAR[f]);
+      }
+      await loadLive(f);
+      await starGradeSave(f, picks, starResults(f, picks));
+    } catch (e) { console.warn('Récord estrella ' + f, e); }
+  }
+  if (currentTab === 'picks' && currentPicks.length) renderPicks();
 }
 const STAR_VERB = { pts: 'anotó', fg3m: 'hizo', ast: 'dio', reb: 'tomó' };
 function renderStar(list) {
   const box = $('star-box'); if (!box) return;
   const f = J.fecha;
   if (!(f in STAR) || !STAR_REC) { Promise.all([loadStarDoc(f), loadStarRec()]).then(() => { if (J.fecha === f) renderStar(list); }); }
+  else if (isAdmin && !STAR_BF) starBackfill();
   const started = dayStarted(f), computed = starCompute(list), d = STAR[f];
   const picks = (started || d?.locked) && d?.picks?.length ? d.picks : computed;
   if (f in STAR) starSync(f, computed, started);
