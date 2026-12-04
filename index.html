@@ -434,13 +434,65 @@ table.log td.hl{font-weight:800}
 .pk-game{display:flex;align-items:center;gap:8px;margin:18px 0 8px;padding:8px 10px;background:var(--ink,#1b1714);color:#fff;border-radius:4px;font-weight:800;font-size:13px;letter-spacing:.3px}
 .pk-game:first-child,.note+div+.pk-game{margin-top:0}
 .pk-game .sp{flex:1}
-.thx{position:relative;overflow:hidden;background:linear-gradient(135deg,#1c1712,#3a2418);color:#fff;border-radius:8px;padding:16px 16px 14px;margin-bottom:12px;border-left:5px solid #f3c969}
-.thx-n{font-family:var(--display);font-size:52px;color:#f3c969;line-height:.95}.thx-n span{font-size:30px}
+.thx{--acc:#f3c969;position:relative;overflow:hidden;background:linear-gradient(135deg,#1c1712,#3a2418);color:#fff;border-radius:8px;padding:16px 16px 14px;margin-bottom:12px;border-left:5px solid var(--acc);animation:thxPulse 3s ease-in-out infinite}
+.thx>*:not(.thx-cf):not(.thx-shine):not(.thx-x){position:relative;z-index:1}.thx-x{z-index:2}
+.thx-n{font-family:var(--display);font-size:52px;color:var(--acc);line-height:.95}.thx-n b{font-weight:400}
+.thx-cf{position:absolute;top:-10px;width:7px;height:7px;border-radius:2px;opacity:.8;animation:thxFall linear infinite;z-index:0}
+.thx-shine{position:absolute;top:0;bottom:0;left:-120px;width:80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent);transform:skewX(-20deg);animation:thxShine 4.5s ease-in-out infinite;z-index:0}
+.fx-brillo .thx-shine{animation-duration:3s}
+@keyframes thxFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(260px) rotate(540deg)}}
+@keyframes thxShine{0%,55%{left:-120px}100%{left:110%}}
+@keyframes thxPulse{0%,100%{box-shadow:0 0 0 0 rgba(243,201,105,0)}50%{box-shadow:0 0 0 4px rgba(243,201,105,.28)}}
+@media (prefers-reduced-motion:reduce){.thx,.thx-cf,.thx-shine,.xm-snow i,.xm-lights i{animation:none!important}}
+.av-tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:14px;font-weight:600}
+.av-sx{width:46px;height:27px;border-radius:14px;background:#cfc2ae;position:relative;flex:none;transition:background .2s}.av-sx::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.av-sx.on{background:var(--win)}.av-sx.on::after{left:22px}
+.av-sws{display:flex;flex-wrap:wrap;gap:8px}.av-sw{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--muted)}.av-sw i{width:40px;height:40px;border-radius:10px;display:block;border:3px solid transparent}.av-sw.on i{border-color:var(--orange)}
+.av-fxs{display:flex;flex-wrap:wrap;gap:6px}.av-fx{border:1px solid var(--line);border-radius:14px;padding:5px 11px;font-size:12px;font-weight:600;background:var(--paper)}.av-fx.on{border:2px solid var(--orange);font-weight:800}
+/* ===== Modo navideño ===== */
+body.xmas{--wood:#1d4a30;--wood-2:#183f28;--orange:#c8102e;--orange-deep:#a00d25;--orange-soft:rgba(200,16,46,.1)}
+body.xmas .h2,body.xmas .section-t{color:#fbf6ec}
+body.xmas .sub,body.xmas .lbl,body.xmas .lgrp,body.xmas .stamp,body.xmas .rday{color:#d6e8d9}
+body.xmas section>.small-note,body.xmas .tab-pane>.small-note{color:#d6e8d9}
+body.xmas .card .lbl,body.xmas .av-form .lbl,body.xmas .modal .lbl,body.xmas .ai-box .lbl{color:var(--muted)}
+body.xmas .star{background:linear-gradient(135deg,#123524,#0d2618);border:1px solid rgba(246,211,107,.35)}
+/* Navidad · opción B: tarjetas rojas, gorro de Santa en las fotos y barra de pestañas roja */
+body.xmas .pick,body.xmas .rpk,body.xmas .lnk{background:linear-gradient(135deg,#9b0d24,#c8102e);border-color:#e44a5f;color:#fff}
+body.xmas .lnk{border-left-color:#f6d36b}
+body.xmas .pick .ctx,body.xmas .pick .val span,body.xmas .rpk .meta,body.xmas .rpk .real small,body.xmas .lnk .meta,body.xmas .lnk .alt,body.xmas .lnk .pr span{color:rgba(255,255,255,.82)}
+body.xmas .lnk .lrec.mas{color:#c9ffd8}body.xmas .lnk .lrec.menos{color:#ffe08a}body.xmas .lnk .lrec.gris{color:rgba(255,255,255,.78)}
+body.xmas .rpk .rm,body.xmas .lnk .adm .q{color:#fff}
+body.xmas .rpk .badge.perdido{background:#fff;color:#b3261e}
+body.xmas .pick .linmini{background:#1c1712}body.xmas .pick .pubmini,body.xmas .lnk .adm .p{background:#fff;color:#c8102e}
+body.xmas .avatar{overflow:visible}body.xmas .avatar img{border-radius:50%}
+body.xmas .avatar::after,body.xmas .star-ring::after{content:'';position:absolute;top:-34%;left:-16%;width:68%;height:52%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M4 24 C10 6 26 0 34 10 L30 22 Z' fill='%23e8102e' stroke='%23fff' stroke-width='.8'/%3E%3Crect x='2' y='21' width='30' height='7' rx='3.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='10' r='4' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-22deg);pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+body.xmas .star-ring::after{top:-18%;left:-10%;width:56%;height:42%}
+body.xmas .tabnav{background:linear-gradient(180deg,#c8102e,#9b0d24);border-top:3px solid #f6d36b}
+body.xmas .tabnav::before{content:'';position:absolute;left:0;right:0;top:-10px;height:8px;background:radial-gradient(circle at 8px 8px,#fff 7px,transparent 7.5px) 0 0/18px 8px repeat-x;pointer-events:none}
+body.xmas .tab{color:#ffd9de}body.xmas .tab.on{color:#fff;font-weight:800}body.xmas .tab.on i{color:#f6d36b;text-shadow:0 0 8px rgba(246,211,107,.8)}body.xmas .tab.on::before{background:#f6d36b}
+.xm-lights{position:absolute;left:0;right:0;bottom:-13px;height:16px;display:flex;justify-content:space-around;pointer-events:none;z-index:5}
+.xm-lights::before{content:'';position:absolute;left:0;right:0;top:2px;height:2px;background:#0e2a19}
+.xm-lights i{width:9px;height:13px;border-radius:50% 50% 45% 45%;margin-top:3px;background:var(--c);box-shadow:0 0 8px var(--c);animation:xmBlink 1.4s ease-in-out infinite}
+@keyframes xmBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.xm-hat{position:absolute;left:-7px;top:-11px;width:30px;height:22px;transform:rotate(-20deg);pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.topbar .wm{position:relative}
+.xm-snow{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.xm-snow i{position:absolute;top:-20px;color:#fff;font-style:normal;text-shadow:0 0 3px rgba(0,0,0,.25);animation:xmSnow linear infinite}
+@keyframes xmSnow{0%{transform:translate(0,-20px)}50%{transform:translate(14px,50vh)}100%{transform:translate(-6px,105vh)}}
+.xm-banner{max-width:760px;margin:14px auto 0;padding:9px 12px;background:#0d2618;color:#fff;border:1px dashed #f6d36b;border-radius:6px;font-size:13px;font-weight:700;text-align:center}
+@media (max-width:800px){.xm-banner{margin:14px 12px 0}}.thx-n span{font-size:30px}
 .thx-t{font-weight:800;font-size:15px;margin-top:4px;padding-right:20px}.thx p{font-size:12.5px;opacity:.82;margin-top:4px;line-height:1.4}
 .thx-x{position:absolute;top:6px;right:8px;width:32px;height:32px;color:#fff;opacity:.7;font-size:17px}
 .thx-ed{margin-top:10px;font-size:12px;font-weight:700;color:#f3c969;border:1px solid rgba(243,201,105,.5);border-radius:14px;padding:4px 10px}
 .av-show{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--muted);border:1px dashed var(--line);border-radius:16px;padding:6px 12px;margin-bottom:12px;background:var(--paper)}
 .av-form{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;margin:-4px 0 12px}.av-form .lbl{margin-top:8px}
+.star-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.star-rec{font-size:11.5px;font-weight:800;background:rgba(255,255,255,.1);border-radius:12px;padding:4px 10px;white-space:nowrap}.star-rec i{font-style:normal}.star-rec .g{color:#7fd39b}.star-rec .r{color:#ff8a80}.star-rec .p{color:#f3c969}
+.star-dots{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:10.5px;font-weight:600;color:#bfb2a2}.star-dots i{width:9px;height:9px;border-radius:50%;display:inline-block}.star-dots .w{background:#2f7d4f}.star-dots .l{background:#b3261e}
+.star-res{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:4px;color:#fff}.star-res.w{background:#2f7d4f}.star-res.l{background:#b3261e}.star-res.pe{background:#8a7b69}.star-res.vo{background:#a86a0c}
+.star-row.w .star-ring{background:#2f7d4f}.star-row.w .star-pc{background:#7fd39b}
+.star-row.l .star-ring{background:#b3261e}.star-row.l .star-pc{background:#ff9d94}.star-row.l .star-ln{color:#ffb3ab;text-decoration:line-through;text-decoration-color:rgba(255,179,171,.6)}
+.star-row.vo .star-ring{background:#8a7b69}
 .star{background:linear-gradient(135deg,#1c1712,#2b211a);color:#fff;border-radius:8px;padding:14px;margin-bottom:12px}
 .star-k{font-size:11px;font-weight:800;letter-spacing:2px;color:#f3c969}
 .star-row{display:flex;align-items:center;gap:12px;margin-top:12px}.star-row+.star-row{padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
@@ -1043,6 +1095,7 @@ if (CONFIG_OK) {
     applyQ1Tab();
     show('app');
     if (!isAdmin && !isCapt) showVenceBar(vence);
+    loadAviso(true);
     await Promise.all([loadTeams(), loadLeagueAvgs()]);
     loadIndice();
   });
@@ -3933,56 +3986,201 @@ async function sharePicksGame(k, btn) {
 }
 
 // ---------- Aviso de agradecimiento (lo controla solo el admin) ----------
-let AVISO = null;
-const AV_DEF = { on: false, num: '900', titulo: '¡Ya somos más de {n} en DICA NBA!', texto: 'Gracias por formar parte. Cada día trabajamos para darte los picks más confiables. 🏀' };
-async function loadAviso() {
-  if (!AVISO) { try { const d = await getDoc(doc(db, 'liga', 'aviso')); AVISO = { ...AV_DEF, ...(d.exists() ? d.data() : {}) }; } catch (e) { console.warn('Aviso', e); AVISO = { ...AV_DEF }; } }
-  renderAviso();
+let AVISO = null, AV_COUNTED = false;
+const AV_DEF = { on: false, num: '900', titulo: '¡Ya somos más de {n} en DICA NBA!', texto: 'Gracias por formar parte. Cada día trabajamos para darte los picks más confiables. 🏀', color: 'clasico', efecto: 'confeti', navidad: false };
+const AV_PAL = {
+  clasico: { n: 'Clásico', bg: 'linear-gradient(135deg,#1c1712,#3a2418)', acc: '#f3c969' },
+  azul:    { n: 'Azul NBA', bg: 'linear-gradient(135deg,#0b1f3a,#1d428a)', acc: '#7fd3ff' },
+  vino:    { n: 'Vino', bg: 'linear-gradient(135deg,#4a0d1a,#8a1c33)', acc: '#f3c969' },
+  verde:   { n: 'Verde', bg: 'linear-gradient(135deg,#0d2b1c,#1e6b43)', acc: '#f3c969' },
+  naranja: { n: 'Naranja', bg: 'linear-gradient(135deg,#3b1d00,#c9481a)', acc: '#ffd27a' },
+  oro:     { n: 'Oro', bg: 'linear-gradient(135deg,#1a1a1a,#b8902f)', acc: '#ffe08a' },
+  navidad: { n: 'Navidad', bg: 'linear-gradient(135deg,#7a0f1f,#c8102e)', acc: '#f6d36b' }
+};
+async function loadAviso(force) {
+  if (!AVISO || force) { try { const d = await getDoc(doc(db, 'liga', 'aviso')); AVISO = { ...AV_DEF, ...(d.exists() ? d.data() : {}) }; } catch (e) { console.warn('Aviso', e); AVISO = AVISO || { ...AV_DEF }; } }
+  applyTheme(); renderAviso();
 }
 async function saveAviso(patch) {
   AVISO = { ...AVISO, ...patch, at: new Date().toISOString() };
-  renderAviso();
-  try { await setDoc(doc(db, 'liga', 'aviso'), AVISO); } catch (e) { console.error(e); alert('No se pudo guardar el aviso: ' + (e.message || e)); }
+  applyTheme(); renderAviso();
+  try { await setDoc(doc(db, 'liga', 'aviso'), AVISO); } catch (e) { console.error(e); alert('No se pudo guardar: ' + (e.message || e)); }
+}
+// Modo navideño: fondo verde pino, foquitos, gorro en el logo y nieve
+function applyTheme() {
+  const on = !!(AVISO && AVISO.navidad);
+  document.body.classList.toggle('xmas', on);
+  const tb = document.querySelector('.topbar'), logo = document.querySelector('.topbar .wm svg');
+  if (on && tb && !$('xm-lights')) {
+    const cols = ['#ff3b3b', '#2ecc71', '#f6d36b', '#4aa8ff'];
+    tb.insertAdjacentHTML('beforeend', `<div id="xm-lights" class="xm-lights" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="--c:${cols[i % 4]};animation-delay:${(i % 4) * .35}s"></i>`).join('')}</div>`);
+    if (logo) logo.insertAdjacentHTML('afterend', '<svg id="xm-hat" class="xm-hat" viewBox="0 0 40 30" aria-hidden="true"><path d="M4 24 C10 6 26 0 34 10 L30 22 Z" fill="#c8102e"/><rect x="2" y="21" width="30" height="7" rx="3.5" fill="#fff"/><circle cx="35" cy="10" r="4" fill="#fff"/></svg>');
+    document.body.insertAdjacentHTML('beforeend', `<div id="xm-snow" class="xm-snow" aria-hidden="true">${Array.from({ length: 34 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:-${(Math.random() * 14).toFixed(1)}s;font-size:${(8 + Math.random() * 10).toFixed(0)}px;opacity:${(.45 + Math.random() * .5).toFixed(2)}">${Math.random() < .55 ? '❄' : '•'}</i>`).join('')}</div>`);
+    const vb = $('vence-bar'); if (vb) vb.insertAdjacentHTML('afterend', '<div id="xm-banner" class="xm-banner">🎄 Felices fiestas de parte del Equipo DICA 🎁</div>');
+  }
+  if (!on) ['xm-lights', 'xm-hat', 'xm-snow', 'xm-banner'].forEach(id => { const e = $(id); if (e) e.remove(); });
 }
 function avisoCard(x) {
   const t = String(x.titulo || '').replace(/\{n\}/g, x.num || '');
-  return `<div class="thx">${isAdmin ? '<button class="thx-x" id="av-off" title="Quitar el aviso para todos">✕</button>' : ''}
-    <div class="thx-n">${esc(x.num || '')}<span>+</span></div><div class="thx-t">${esc(t)}</div><p>${esc(x.texto || '')}</p>
+  const pal = AV_PAL[x.navidad ? 'navidad' : (AV_PAL[x.color] ? x.color : 'clasico')];
+  const fx = x.efecto || 'confeti';
+  const conf = fx === 'confeti' ? Array.from({ length: 18 }, (_, i) => `<i class="thx-cf" style="left:${(48 + Math.random() * 50).toFixed(1)}%;background:${['#f3c969', '#c9481a', '#fbf6ec', '#2f7d4f'][i % 4]};animation-duration:${(3.5 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 6).toFixed(1)}s"></i>`).join('') : '';
+  return `<div class="thx fx-${fx}" style="background:${pal.bg};--acc:${pal.acc}">${conf}${fx !== 'ninguno' ? '<i class="thx-shine"></i>' : ''}
+    ${isAdmin ? '<button class="thx-x" id="av-off" title="Quitar el aviso para todos">✕</button>' : ''}
+    <div class="thx-n"><b id="av-count">${esc(x.num || '')}</b><span>+</span></div><div class="thx-t">${esc(t)}</div><p>${esc(x.texto || '')}</p>
     ${isAdmin ? '<button class="thx-ed" id="av-edit"><i class="fa-solid fa-pen"></i> Editar</button>' : ''}</div>`;
+}
+function countUp() {
+  const el = $('av-count'); if (!el || AV_COUNTED) return; AV_COUNTED = true;
+  const target = parseInt(String(AVISO.num).replace(/\D/g, ''), 10); if (!target) return;
+  const t0 = performance.now(), dur = 1400;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), v = Math.round(target * (1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString('es-MX'); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 function renderAviso() {
   const box = $('aviso-box'); if (!box || !AVISO) return;
-  if (!isAdmin) { box.innerHTML = AVISO.on ? avisoCard(AVISO) : ''; return; }
-  box.innerHTML = (AVISO.on ? avisoCard(AVISO) : `<button class="av-show" id="av-on"><i class="fa-solid fa-plus"></i> Mostrar aviso de ${esc(AVISO.num)} usuarios</button>`)
+  if (!isAdmin) { box.innerHTML = AVISO.on ? avisoCard(AVISO) : ''; countUp(); return; }
+  const sw = Object.keys(AV_PAL).filter(k => k !== 'navidad').map(k => `<button class="av-sw ${AVISO.color === k ? 'on' : ''}" data-c="${k}"><i style="background:${AV_PAL[k].bg}"></i>${AV_PAL[k].n}</button>`).join('');
+  const fx = [['confeti', '✨ Confeti'], ['brillo', '💫 Brillo'], ['ninguno', 'Sin efecto']].map(([k, n]) => `<button class="av-fx ${(AVISO.efecto || 'confeti') === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('');
+  box.innerHTML = (AVISO.on ? avisoCard(AVISO) : `<button class="av-show" id="av-open"><i class="fa-solid fa-sliders"></i> Aviso de usuarios y modo navideño</button>`)
     + `<div class="av-form hidden" id="av-form">
+        <div class="av-tg"><span>Mostrar aviso a todos</span><button class="av-sx ${AVISO.on ? 'on' : ''}" id="av-t-on" aria-label="Mostrar aviso"></button></div>
+        <div class="av-tg"><span>🎄 Modo navideño en toda la app</span><button class="av-sx ${AVISO.navidad ? 'on' : ''}" id="av-t-xm" aria-label="Modo navideño"></button></div>
+        <label class="lbl">Color de la tarjeta${AVISO.navidad ? ' <small>(con modo navideño se pone roja)</small>' : ''}</label><div class="av-sws">${sw}</div>
+        <label class="lbl">Efecto</label><div class="av-fxs">${fx}</div>
         <label class="lbl">Número de usuarios</label><input class="input" id="av-num" inputmode="numeric" value="${esc(AVISO.num)}">
         <label class="lbl">Título <small>({n} = número)</small></label><input class="input" id="av-tit" value="${esc(AVISO.titulo)}">
         <label class="lbl">Texto</label><textarea class="input" id="av-txt" rows="3">${esc(AVISO.texto)}</textarea>
-        <button class="btn btn-ink" id="av-save" style="margin-top:8px">GUARDAR AVISO</button></div>`;
-  const on = $('av-on'), off = $('av-off'), ed = $('av-edit');
-  if (on) on.onclick = () => saveAviso({ on: true });
+        <button class="btn btn-ink" id="av-save" style="margin-top:8px">GUARDAR TEXTO</button></div>`;
+  countUp();
+  const form = $('av-form'), keepOpen = () => form.classList.remove('hidden');
+  const open = $('av-open'), off = $('av-off'), ed = $('av-edit');
+  if (open) open.onclick = () => form.classList.toggle('hidden');
+  if (ed) ed.onclick = () => form.classList.toggle('hidden');
   if (off) off.onclick = () => saveAviso({ on: false });
-  if (ed) ed.onclick = () => $('av-form').classList.toggle('hidden');
+  const reopen = () => { const f = $('av-form'); if (f) f.classList.remove('hidden'); };
+  $('av-t-on').onclick = async () => { await saveAviso({ on: !AVISO.on }); reopen(); };
+  $('av-t-xm').onclick = async () => { await saveAviso({ navidad: !AVISO.navidad }); reopen(); };
+  box.querySelectorAll('.av-sw').forEach(b => b.onclick = async () => { await saveAviso({ color: b.dataset.c }); reopen(); });
+  box.querySelectorAll('.av-fx').forEach(b => b.onclick = async () => { await saveAviso({ efecto: b.dataset.f }); reopen(); });
   $('av-save').onclick = () => saveAviso({ num: $('av-num').value.trim() || AVISO.num, titulo: $('av-tit').value.trim() || AV_DEF.titulo, texto: $('av-txt').value.trim() });
 }
 
+// ---------- Resultados en vivo (ESPN) para calificar los picks estrella ----------
+const LIVE = {};
+async function loadLive(fecha) {
+  if (!fecha || fecha > todayET()) return null;
+  const c = LIVE[fecha];
+  if (c && (c.allDone || Date.now() - c.at < 90000)) return c;
+  if (c && c.loading) return c.loading;
+  const job = (async () => {
+    const sb = await Promise.race([espnSB(fecha), new Promise((_, r) => setTimeout(() => r(new Error('tiempo')), 7000))]);
+    const games = (sb.events || []).map(e => { const comp = e.competitions?.[0] || {}, h = comp.competitors?.find(x => x.homeAway === 'home'), a = comp.competitors?.find(x => x.homeAway === 'away');
+      return { id: e.id, st: comp.status?.type?.state || 'pre', L: ourTeamByEspn(h?.id ?? h?.team?.id, h?.team?.abbreviation), A: ourTeamByEspn(a?.id ?? a?.team?.id, a?.team?.abbreviation), sL: Number(h?.score), sA: Number(a?.score) }; });
+    const box = c?.box || {};
+    const needPlayers = (LINES[fecha] || []).some(m => m.tipo === 'jugador');
+    if (needPlayers) for (const g of games) if (g.st === 'post' && !box[g.id]) {
+      try { const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${g.id}`); if (r.ok) box[g.id] = boxLines(await r.json()); } catch (e) { console.warn('Box', e); }
+    }
+    const v = { at: Date.now(), games, box, allDone: games.length > 0 && games.every(g => g.st === 'post') && (!needPlayers || games.every(g => box[g.id])) };
+    LIVE[fecha] = v; return v;
+  })().catch(e => { console.warn('Resultados en vivo', e); LIVE[fecha] = { at: Date.now(), games: [], box: {}, failed: true }; return null; });
+  LIVE[fecha] = { ...(c || {}), loading: job, at: c?.at || 0 };
+  return job;
+}
+function liveGame(m, f = J.fecha) {
+  const v = LIVE[f]; if (!v || !v.games) return null;
+  return v.games.find(g => g.L === m.local && g.A === m.visitante) || v.games.find(g => [g.L, g.A].includes(m.teamId) && (!m.rivalId || [g.L, g.A].includes(m.rivalId))) || null;
+}
+// estado de la línea recomendada: pre | in | w | l | push | void
+function liveRes(m, best, f = J.fecha) {
+  if (!m || !best) return null;
+  const g = liveGame(m, f); if (!g) return null;
+  if (g.st !== 'post') return { st: g.st === 'in' ? 'in' : 'pre' };
+  let real = null;
+  if (m.tipo === 'total') real = g.sL + g.sA;
+  else if (m.tipo === 'equipo') real = m.teamId === g.L ? g.sL : g.sA;
+  else if (m.tipo === 'jugador') {
+    const bx = LIVE[f].box[g.id]; if (!bx) return { st: 'in' };
+    const ln = (m.eid && bx['id:' + m.eid]) || bx['n:' + normN(m.nombre)];
+    if (!ln) return bx.__ok ? { st: 'void', why: 'No jugó' } : { st: 'in' };
+    if (ln.out1h) return { st: 'void', why: 'Salió antes del medio tiempo', real: ln[m.field] };
+    real = ln[m.field];
+  } else return null;
+  if (real == null || !Number.isFinite(real)) return null;
+  return { st: real === best.linea ? 'push' : (best.dir === 'mas' ? real > best.linea : real < best.linea) ? 'w' : 'l', real };
+}
+
 // ---------- Picks estrella: los 2 con más probabilidad del día (con línea capturada) ----------
-function renderStar(list) {
-  const box = $('star-box'); if (!box) return;
+// Se congelan al empezar el primer partido del día; esos 2 son los que cuentan para el récord.
+const STAR = {}; let STAR_REC = null, STAR_TIMER = null;
+async function loadStarDoc(f) {
+  if (f in STAR) return STAR[f];
+  try { const d = await getDoc(doc(db, 'liga', 'estrella-' + f)); STAR[f] = d.exists() ? d.data() : null; } catch (e) { STAR[f] = null; }
+  return STAR[f];
+}
+async function loadStarRec() { if (STAR_REC) return STAR_REC; try { const d = await getDoc(doc(db, 'liga', 'record_estrella')); STAR_REC = d.exists() ? d.data() : { dias: {} }; } catch (e) { STAR_REC = { dias: {} }; } return STAR_REC; }
+function dayStarted(f) {
+  if (f < todayET()) return true; if (f > todayET()) return false;
+  const T = GT[f]; if (!T) return false;
+  const ts = Object.values(T).map(x => x.ts).filter(Boolean); return ts.length ? Date.now() >= Math.min(...ts) : false;
+}
+function starCompute(list) {
   const seen = new Set(), cand = [];
   (list || []).forEach(p => {
-    const m = (LINES[J.fecha] || []).find(x => x.key === pickCtx(p).key); if (!m || m.proj == null) return;
-    const R = recOf(m); if (R.best) cand.push({ p, b: R.best });
+    const P = pickCtx(p), m = (LINES[J.fecha] || []).find(x => x.key === P.key); if (!m || m.proj == null) return;
+    const R = recOf(m); if (R.best) cand.push({ p, m, b: R.best });
   });
   cand.sort((a, b) => b.b.prob - a.b.prob || (b.b.momio || 0) - (a.b.momio || 0));
-  const top = cand.filter(c => { const n = normN(c.p.nombre); if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 2);
-  if (!top.length) { box.innerHTML = isAdmin && list && list.length ? '<p class="small-note" style="margin:0 0 12px">⭐ Los picks estrella aparecen en cuanto captures líneas de los picks.</p>' : ''; return; }
-  box.innerHTML = `<div class="star"><div class="star-k">⭐ PICKS ESTRELLA DEL DÍA</div>${top.map(({ p, b }) => {
-    const pc = Math.round(b.prob * 100), tId = teamIdByAbbr(p.equipo), g = (cache.jornadas[J.fecha] || []).find(x => [x.local, x.visitante].includes(tId)), t = g ? gTime(g.local, g.visitante) : null;
-    const eid = p.eid || eidByName(p.nombre, tId), u = headshotUrl(eid, 260), c = teamColors(tId);
-    return `<div class="star-row"><div class="star-ring" style="--p:${pc}%"><span class="star-ph" style="background:${c.bg};color:${c.fg}">${esc(initials(p.nombre))}${u ? `<img src="${u}" alt="" onerror="this.remove()">` : ''}</span><b class="star-pc">${pc}%</b></div>
-      <div class="star-tx"><div class="star-nm">${esc(p.nombre)}</div><div class="star-ln">✓ ${b.dir === 'mas' ? 'Más' : 'Menos'} de ${lineFmt(b.linea)} ${esc((LABEL[p.field] || p.field).toLowerCase())}</div>
-      <div class="star-mt">${esc(p.equipo)} vs ${esc(p.rival)}${b.momio ? ` · momio ${b.momio.toFixed(2)}` : ''}${t ? ` · ${esc(t.label)}` : ''}</div></div></div>`; }).join('')}</div>`;
+  return cand.filter(c => { const n = normN(c.p.nombre); if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 2)
+    .map(({ p, m, b }) => ({ key: m.key, nombre: p.nombre, eid: p.eid || m.eid || eidByName(p.nombre, teamIdByAbbr(p.equipo)) || '', field: p.field, equipo: p.equipo, rival: p.rival,
+      teamId: m.teamId, rivalId: m.rivalId, local: m.local, visitante: m.visitante, dir: b.dir, linea: b.linea, momio: b.momio || null, prob: +b.prob.toFixed(3) }));
+}
+const starSig = arr => JSON.stringify((arr || []).map(x => [x.key, x.dir, x.linea]));
+function starResults(f, picks) { return picks.map(x => liveRes({ tipo: 'jugador', field: x.field, local: x.local, visitante: x.visitante, teamId: x.teamId, rivalId: x.rivalId, nombre: x.nombre, eid: x.eid }, { dir: x.dir, linea: x.linea }, f)); }
+async function starSync(f, computed, started) {
+  if (!isAdmin) return;
+  const d = STAR[f];
+  if (!started) { if (computed.length && starSig(computed) !== starSig(d?.picks)) { STAR[f] = { fecha: f, picks: computed, at: new Date().toISOString() }; try { await setDoc(doc(db, 'liga', 'estrella-' + f), STAR[f]); } catch (e) { console.warn(e); } } return; }
+  if (!d && computed.length) { STAR[f] = { fecha: f, picks: computed, locked: true, at: new Date().toISOString() }; try { await setDoc(doc(db, 'liga', 'estrella-' + f), STAR[f]); } catch (e) { console.warn(e); } }
+}
+async function starGradeSave(f, picks, res) {
+  if (!isAdmin || !res.every(r => r && ['w', 'l', 'push', 'void'].includes(r.st))) return;
+  const rec = await loadStarRec(); const sts = res.map(r => r.st);
+  if (JSON.stringify(rec.dias?.[f]) === JSON.stringify(sts)) return;
+  rec.dias = { ...(rec.dias || {}), [f]: sts }; STAR_REC = rec;
+  try { await setDoc(doc(db, 'liga', 'record_estrella'), rec); await setDoc(doc(db, 'liga', 'estrella-' + f), { ...(STAR[f] || { fecha: f, picks }), res: res.map(r => ({ st: r.st, real: r.real ?? null })), locked: true }); } catch (e) { console.warn('Récord estrella', e); }
+}
+function starRecHTML() {
+  const dias = STAR_REC?.dias || {}; const all = Object.keys(dias).sort().flatMap(k => dias[k]);
+  const g = all.filter(x => x === 'w').length, p = all.filter(x => x === 'l').length; if (!g && !p) return '';
+  const last = all.filter(x => x === 'w' || x === 'l').slice(-10);
+  return { head: `<span class="star-rec"><i class="g">✓ ${g}</i> · <i class="r">✗ ${p}</i> · <i class="p">${Math.round(g / (g + p) * 100)}%</i></span>`,
+    dots: `<div class="star-dots">Últimos ${last.length}: ${last.map(x => `<i class="${x}"></i>`).join('')}</div>` };
+}
+const STAR_VERB = { pts: 'anotó', fg3m: 'hizo', ast: 'dio', reb: 'tomó' };
+function renderStar(list) {
+  const box = $('star-box'); if (!box) return;
+  const f = J.fecha;
+  if (!(f in STAR) || !STAR_REC) { Promise.all([loadStarDoc(f), loadStarRec()]).then(() => { if (J.fecha === f) renderStar(list); }); }
+  const started = dayStarted(f), computed = starCompute(list), d = STAR[f];
+  const picks = (started || d?.locked) && d?.picks?.length ? d.picks : computed;
+  if (f in STAR) starSync(f, computed, started);
+  if (!picks.length) { box.innerHTML = isAdmin && list && list.length ? '<p class="small-note" style="margin:0 0 12px">⭐ Los picks estrella aparecen en cuanto captures líneas de los picks.</p>' : ''; return; }
+  const res = started ? starResults(f, picks) : picks.map(() => null);
+  if (started) { starGradeSave(f, picks, res); clearTimeout(STAR_TIMER);
+    const c = LIVE[f]; if (!c || (!c.allDone && !c.loading && Date.now() - c.at > 90000)) loadLive(f).then(v => { if (v && J.fecha === f && currentTab === 'picks') renderStar(list); if (v && !v.allDone) STAR_TIMER = setTimeout(() => { if (J.fecha === f) renderStar(list); }, 95000); }); }
+  const R = starRecHTML();
+  box.innerHTML = `<div class="star"><div class="star-hd"><div class="star-k">⭐ PICKS ESTRELLA DEL DÍA</div>${R ? R.head : ''}</div>${R ? R.dots : ''}${picks.map((x, i) => {
+    const pc = Math.round(x.prob * 100), tId = teamIdByAbbr(x.equipo), g = (cache.jornadas[f] || []).find(y => [y.local, y.visitante].includes(tId)), t = g ? gTime(g.local, g.visitante) : null;
+    const u = headshotUrl(x.eid, 260), c = teamColors(tId), r = res[i];
+    const cls = r ? (r.st === 'w' ? 'w' : r.st === 'l' ? 'l' : r.st === 'in' ? 'pe' : r.st === 'void' || r.st === 'push' ? 'vo' : '') : '';
+    const realTxt = r && r.real != null ? `${STAR_VERB[x.field] || 'real'} ${String(f1(r.real)).replace(/\.0$/, '')}` : '';
+    const badge = !r ? '' : r.st === 'w' ? `<span class="star-res w">✓ ACERTÓ${realTxt ? ' · ' + realTxt : ''}</span>` : r.st === 'l' ? `<span class="star-res l">✗ FALLÓ${realTxt ? ' · ' + realTxt : ''}</span>`
+      : r.st === 'in' ? '<span class="star-res pe">⏱ EN JUEGO</span>' : r.st === 'void' ? `<span class="star-res vo">ANULADO · ${esc(r.why || '')}</span>` : r.st === 'push' ? `<span class="star-res vo">= EMPATE${realTxt ? ' · ' + realTxt : ''}</span>` : '';
+    return `<div class="star-row ${cls}"><div class="star-ring" style="--p:${pc}%"><span class="star-ph" style="background:${c.bg};color:${c.fg}">${esc(initials(x.nombre))}${u ? `<img src="${u}" alt="" onerror="this.remove()">` : ''}</span><b class="star-pc">${pc}%</b></div>
+      <div class="star-tx"><div class="star-nm">${esc(x.nombre)}</div><div class="star-ln">${cls === 'l' ? '' : '✓ '}${x.dir === 'mas' ? 'Más' : 'Menos'} de ${lineFmt(x.linea)} ${esc((LABEL[x.field] || x.field).toLowerCase())}</div>
+      <div class="star-mt">${esc(x.equipo)} vs ${esc(x.rival)}${x.momio ? ` · momio ${Number(x.momio).toFixed(2)}` : ''}${t && !r ? ` · ${esc(t.label)}` : ''}</div>${badge}</div></div>`; }).join('')}</div>`;
 }
 
 function renderPicks() {
